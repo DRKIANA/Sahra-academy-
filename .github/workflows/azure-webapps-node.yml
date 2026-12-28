@@ -1,0 +1,142 @@
+# This workflow will build and push a node.js application to an Azure Web App when a commit is pushed to your default branch.
+#
+# This workflow assumes you have already created the target Azure App Service web app.
+# For instructions see https://docs.microsoft.com/en-us/azure/app-service/quickstart-nodejs?tabs=linux&pivots=development-environment-cli
+#
+# To configure this workflow:
+#
+# 1. Download the Publish Profile for your Azure Web App. You can download this file from the Overview page of your Web App in the Azure Portal.
+#    For more information: https://docs.microsoft.com/en-us/azure/app-service/deploy-github-actions?tabs=applevel#generate-deployment-credentials
+#
+# 2. Create a secret in your repository named AZURE_WEBAPP_PUBLISH_PROFILE, paste the publish profile contents as the value of the secret.
+#    For instructions on obtaining the publish profile see: https://docs.microsoft.com/azure/app-service/deploy-github-actions#configure-the-github-secret
+#
+# 3. Change the value for the AZURE_WEBAPP_NAME. Optionally, change the AZURE_WEBAPP_PACKAGE_PATH and NODE_VERSION environment variables below.
+#
+# For more information on GitHub Actions for Azure: https://github.com/Azure/Actions
+# For more information on the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
+# For more samples to get started with GitHub Action workflows to deploy to Azure: https://github.com/Azure/actions-workflow-samples
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+env:
+  AZURE_WEBAPP_NAME: your-app-name    # set this to your application's name
+  AZURE_WEBAPP_PACKAGE_PATH: '.'      # set this to the path to your web app project, defaults to the repository root
+  NODE_VERSION: '20.x'                # set this to the node version to use
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+
+    - name: npm install, build, and test
+      run: |
+        npm install
+        npm run build --if-present
+        npm run test --if-present
+
+    - name: Upload artifact for deployment job
+      uses: actions/upload-artifact@v4
+      with:
+        name: node-app
+        path: .
+
+  deploy:
+    permissions:
+      contents: none
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: 'Development'
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+
+    steps:
+    - name: Download artifact from build job
+      uses: actions/download-artifact@v4
+      with:
+        name: node-app
+
+    - name: 'Deploy to Azure WebApp'
+      id: deploy-to-webapp
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+        index.html
+changed
++28
+-3
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="آکادمی تخصصی طلا و جواهر صحرا؛ آموزش حضوری و آنلاین از مبتدی تا پیشرفته">
+<script>document.documentElement.classList.add('js')</script>
+<title>آکادمی صحرا | آموزش تخصصی طلا و جواهر</title>
+<style>
+:root{--cream:#f7f1e7;--paper:#fffdf9;--gold:#b28a4b;--gold2:#d9bd88;--ink:#30291f;--muted:#766b5c;--line:#e9dfcf}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+a{color:inherit;text-decoration:none}img,svg,video,canvas,picture{max-width:100%;height:auto}iframe,embed,object{max-width:100%}
+.menu-toggle{display:none}.wrap{width:min(1120px,92%);margin:auto}
+header{position:sticky;top:0;z-index:5;background:#fffdf9ed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px 0}.brand{font-weight:800;color:#8b682f;font-size:1.2rem}.brand small{display:block;font-size:.68rem;letter-spacing:1px;color:var(--muted);font-weight:500}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;color:#574b3a}nav a:hover{color:var(--gold)}
+.contact{background:var(--cream)}.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.contact-card{background:white;border:1px solid var(--line);border-radius:18px;padding:24px}
+form{display:grid;gap:12px}input,select,textarea{width:100%;padding:12px;border:1px solid #ddd0bc;border-radius:10px;background:#fffdf9;font:inherit;color:var(--ink)}textarea{min-height:100px;resize:vertical}.hint{font-size:.82rem;color:var(--muted)}
+footer{background:#342b20;color:#f8efdf;padding:28px 0;text-align:center}footer p{margin:3px;color:#dfd1b8;font-size:.9rem}
+@media(max-width:800px){.hero-grid,.contact-grid{grid-template-columns:1fr}.hero-art{min-height:210px}.grid{grid-template-columns:repeat(2,1fr)}nav{display:none}.features{grid-template-columns:1fr}.teacher{align-items:flex-start}}
+@media(max-width:800px){.hero-grid,.contact-grid{grid-template-columns:1fr}.hero-art{min-height:210px}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.teacher{align-items:flex-start}
+body{overflow-wrap:break-word}.teacher>div:last-child{min-width:0}[id]{scroll-margin-top:84px}
+.nav{flex-wrap:wrap;gap:12px}.nav>.btn{margin-inline-start:auto}
+nav{width:100%;order:5;font-size:1rem;gap:0 18px}nav a{display:inline-flex;align-items:center;min-height:44px}
+.js nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 14px 24px #5b44201a;padding:6px 4% 12px;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto}
+.js header.menu-open nav{display:flex}.js nav a{min-height:48px;padding:0 6px;border-bottom:1px solid var(--line)}.js nav a:last-child{border-bottom:0}
+.js .menu-toggle{display:inline-grid;place-content:center;gap:5px;width:44px;height:44px;flex:0 0 44px;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;color:#8b682f;cursor:pointer}
+.menu-toggle span{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s}
+.menu-open .menu-toggle span:nth-child(1){transform:translateY(7px) rotate(45deg)}.menu-open .menu-toggle span:nth-child(2){opacity:0}.menu-open .menu-toggle span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.course p,.num,.hint,footer p,.hero-art span{font-size:1rem}
+.hero .btn{margin:6px 0}.contact-card .btn{display:block;text-align:center}
+.contact-card p a{display:inline-flex;align-items:center;min-height:44px;color:#8b682f;text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:560px){.nav>.btn{display:none}.js .menu-toggle{margin-inline-start:auto}.hero .btn{display:block;text-align:center}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.hero{padding:48px 0}.teacher{display:block;text-align:center}.avatar{margin:0 auto 15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#home">آکادمی صحرا<small>SAHRA JEWELRY ACADEMY</small></a>
+<nav><a href="#about">درباره ما</a><a href="#courses">دوره‌ها</a><a href="#teacher">مدیریت</a><a href="#register">ثبت‌نام</a><a href="#contact">تماس با ما</a></nav>
+<nav id="site-nav" aria-label="منوی اصلی"><a href="#about">درباره ما</a><a href="#courses">دوره‌ها</a><a href="#teacher">مدیریت</a><a href="#register">ثبت‌نام</a><a href="#contact">تماس با ما</a></nav>
+<a class="btn" href="#register">مشاهده دوره‌ها</a>
+<button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="باز کردن منو"><span></span><span></span><span></span></button>
+</div></header>
+<main>
+<section class="hero" id="home"><div class="wrap hero-grid">
+</main>
+<footer><div class="wrap"><b>آکادمی تخصصی طلا و جواهر صحرا</b><p>مدیریت: سمیه صحرائی | اسلامشهر، زرافشان</p><p>© تمامی حقوق این وب‌سایت محفوظ است.</p></div></footer>
+<script>
+(function(){
+ const header=document.querySelector('header'),toggle=header.querySelector('.menu-toggle'),nav=document.getElementById('site-nav');
+ function setOpen(open){header.classList.toggle('menu-open',open);toggle.setAttribute('aria-expanded',open);toggle.setAttribute('aria-label',open?'بستن منو':'باز کردن منو');}
+ toggle.addEventListener('click',function(){setOpen(!header.classList.contains('menu-open'));});
+ nav.addEventListener('click',function(e){if(e.target.closest('a'))setOpen(false);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&header.classList.contains('menu-open')){setOpen(false);toggle.focus();}});
+ document.addEventListener('click',function(e){if(!header.contains(e.target))setOpen(false);});
+ const mq=matchMedia('(min-width:801px)'),onMq=function(m){if(m.matches)setOpen(false);};
+ if(mq.addEventListener)mq.addEventListener('change',onMq);else if(mq.addListener)mq.addListener(onMq);
+})();
+document.getElementById('regForm').addEventListener('submit',function(e){
+ e.preventDefault();const f=new FormData(this);
+ const msg=`درخواست ثبت‌نام آکادمی صحرا\nنام: ${f.get('name')}\nتلفن: ${f.get('phone')}\nدوره: ${f.get('course')}\nشیوه: ${f.get('mode')}\nتوضیحات: ${f.get('message')}`;
